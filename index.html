@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>John Reading Plan — Lifegate</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #242736;
+      --border: #2e3248;
+      --accent: #4f7cff;
+      --accent-dim: #2a3f7a;
+      --success: #34c759;
+      --success-dim: #1a4a2a;
+      --text: #e8eaf0;
+      --text-muted: #7a7f94;
+      --text-dim: #4a4f64;
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .app-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .header-heading {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .reset-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .reset-btn:active { opacity: 0.7; }
+
+    /* Progress */
+    .progress-section {
+      padding: 14px 16px 0;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-label span:last-child {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .progress-track {
+      background: var(--surface2);
+      border-radius: 100px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      background: var(--accent);
+      height: 100%;
+      border-radius: 100px;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Days list */
+    .days-list {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .day-card.completed {
+      border-color: var(--success-dim);
+      background: #141f18;
+    }
+
+    .day-card.current {
+      border-color: var(--accent-dim);
+    }
+
+    .day-card-inner {
+      padding: 14px 16px 0;
+    }
+
+    .day-card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .day-number {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      min-width: 36px;
+      text-align: center;
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 5px 4px;
+      flex-shrink: 0;
+    }
+
+    .day-card.completed .day-number {
+      background: var(--success-dim);
+      color: var(--success);
+    }
+
+    .day-card.current .day-number {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .day-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .day-passage {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .day-card.completed .day-passage {
+      color: var(--text-muted);
+    }
+
+    .day-theme {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .complete-btn {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      border: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .complete-btn:active {
+      transform: scale(0.96);
+      opacity: 0.85;
+    }
+
+    .day-card:not(.completed) .complete-btn {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .day-card.completed .complete-btn {
+      background: var(--success-dim);
+      color: var(--success);
+    }
+
+    /* Completion banner */
+    .completion-banner {
+      display: none;
+      margin: 0 16px 16px;
+      background: linear-gradient(135deg, #1a4a2a, #0d2b18);
+      border: 1px solid var(--success-dim);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .completion-banner.visible {
+      display: block;
+    }
+
+    .completion-banner .emoji {
+      font-size: 32px;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .completion-banner h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--success);
+      margin-bottom: 4px;
+    }
+
+    .completion-banner p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Today indicator */
+    .today-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 4px;
+      padding: 2px 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="app-title">Lifegate Church</div>
+      <div class="header-heading">Gospel of John</div>
+    </div>
+    <button class="reset-btn" onclick="resetProgress()">Reset</button>
+  </div>
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>Reading Progress</span>
+      <span id="progress-text">0 / 30</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+  </div>
+</div>
+
+<div class="days-list" id="days-list"></div>
+<div class="completion-banner" id="completion-banner">
+  <span class="emoji">🎉</span>
+  <h2>You finished John!</h2>
+  <p>Well done. You've read through the entire Gospel of John.</p>
+</div>
+
+<script>
+  const PLAN = [
+    { passage: "John 1:1–18",      theme: "The Word Became Flesh" },
+    { passage: "John 1:19–51",     theme: "John the Baptist & First Disciples" },
+    { passage: "John 2",           theme: "Water to Wine & Temple Cleansing" },
+    { passage: "John 3:1–21",      theme: "Born Again — Nicodemus" },
+    { passage: "John 3:22–36",     theme: "He Must Increase" },
+    { passage: "John 4:1–42",      theme: "Woman at the Well" },
+    { passage: "John 4:43–54",     theme: "The Official's Son" },
+    { passage: "John 5:1–30",      theme: "Pool of Bethesda & Son of God" },
+    { passage: "John 5:31–47",     theme: "Witnesses to Jesus" },
+    { passage: "John 6:1–40",      theme: "Feeding 5,000 & Bread of Life" },
+    { passage: "John 6:41–71",     theme: "Hard Teaching" },
+    { passage: "John 7:1–36",      theme: "At the Feast of Tabernacles" },
+    { passage: "John 7:37–53",     theme: "Streams of Living Water" },
+    { passage: "John 8:1–30",      theme: "Light of the World" },
+    { passage: "John 8:31–59",     theme: "Before Abraham Was, I Am" },
+    { passage: "John 9",           theme: "Man Born Blind" },
+    { passage: "John 10:1–21",     theme: "The Good Shepherd" },
+    { passage: "John 10:22–42",    theme: "I and the Father Are One" },
+    { passage: "John 11:1–44",     theme: "Lazarus Raised" },
+    { passage: "John 11:45–57 & 12:1–19", theme: "Triumphal Entry" },
+    { passage: "John 12:20–50",    theme: "A Grain of Wheat" },
+    { passage: "John 13",          theme: "Washing Feet & The Betrayer" },
+    { passage: "John 14",          theme: "I Am the Way, Truth & Life" },
+    { passage: "John 15",          theme: "The True Vine" },
+    { passage: "John 16",          theme: "Work of the Spirit" },
+    { passage: "John 17",          theme: "High Priestly Prayer" },
+    { passage: "John 18",          theme: "Arrest & Peter's Denial" },
+    { passage: "John 19",          theme: "Crucifixion & Burial" },
+    { passage: "John 20",          theme: "Empty Tomb & Thomas" },
+    { passage: "John 21",          theme: "Restoration of Peter" },
+  ];
+
+  const STORAGE_KEY = "lifegate_john_plan_v1";
+
+  // --- Storage (localStorage + cookie fallback) ---
+
+  function saveProgress(completed) {
+    const val = JSON.stringify(completed);
+    try {
+      localStorage.setItem(STORAGE_KEY, val);
+    } catch (e) {}
+    // cookie fallback (expires 1 year)
+    const expires = new Date();
+    expires.setFullYear(expires.getFullYear() + 1);
+    document.cookie = `${STORAGE_KEY}=${encodeURIComponent(val)}; expires=${expires.toUTCString()}; path=/; SameSite=Lax`;
+  }
+
+  function loadProgress() {
+    // Try localStorage first
+    try {
+      const ls = localStorage.getItem(STORAGE_KEY);
+      if (ls) return JSON.parse(ls);
+    } catch (e) {}
+    // Fallback: cookie
+    const match = document.cookie.split("; ").find(r => r.startsWith(STORAGE_KEY + "="));
+    if (match) {
+      try { return JSON.parse(decodeURIComponent(match.split("=").slice(1).join("="))); } catch (e) {}
+    }
+    return [];
+  }
+
+  // completed = array of day indices (0-based)
+  let completed = new Set(loadProgress());
+
+  function getFirstIncomplete() {
+    for (let i = 0; i < PLAN.length; i++) {
+      if (!completed.has(i)) return i;
+    }
+    return -1;
+  }
+
+  function toggleDay(index) {
+    if (completed.has(index)) {
+      completed.delete(index);
+    } else {
+      completed.add(index);
+    }
+    saveProgress([...completed]);
+    render();
+  }
+
+  function resetProgress() {
+    if (!confirm("Reset all progress? This cannot be undone.")) return;
+    completed = new Set();
+    saveProgress([]);
+    render();
+  }
+
+  function render() {
+    const list = document.getElementById("days-list");
+    const fill = document.getElementById("progress-fill");
+    const text = document.getElementById("progress-text");
+    const banner = document.getElementById("completion-banner");
+
+    const total = PLAN.length;
+    const done = completed.size;
+    const pct = Math.round((done / total) * 100);
+    const currentDay = getFirstIncomplete();
+
+    fill.style.width = pct + "%";
+    text.textContent = `${done} / ${total}`;
+
+    banner.classList.toggle("visible", done === total);
+
+    list.innerHTML = "";
+
+    PLAN.forEach((day, i) => {
+      const isDone = completed.has(i);
+      const isCurrent = i === currentDay;
+
+      const card = document.createElement("div");
+      card.className = "day-card" + (isDone ? " completed" : "") + (isCurrent ? " current" : "");
+
+      const dayNum = String(i + 1).padStart(2, "0");
+      const todayBadge = isCurrent ? `<span class="today-badge">Today</span>` : "";
+
+      card.innerHTML = `
+        <div class="day-card-inner">
+          <div class="day-card-top">
+            <div class="day-number">D${dayNum}</div>
+            <div class="day-info">
+              <div class="day-passage">${day.passage}${todayBadge}</div>
+              <div class="day-theme">${day.theme}</div>
+            </div>
+          </div>
+          <button class="complete-btn" onclick="toggleDay(${i})">
+            ${isDone ? "✓ Completed" : "Mark Complete"}
+          </button>
+        </div>
+      `;
+
+      list.appendChild(card);
+    });
+
+    // Scroll current day into view on first render
+    if (currentDay >= 0 && !window._initialScrollDone) {
+      window._initialScrollDone = true;
+      setTimeout(() => {
+        const cards = document.querySelectorAll(".day-card");
+        if (cards[currentDay]) {
+          cards[currentDay].scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 100);
+    }
+  }
+
+  render();
+</script>
+</body>
+</html>
